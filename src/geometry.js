@@ -200,7 +200,6 @@ export function buildInner(p, outer) {
             const rr = r[k * cols + ((q + cols) % cols)], off = rr * sn;
             if (off < reach) { hit = true; best = Math.min(best, rr * cs - Math.sqrt(reach2 - off * off)); }
           }
-          if (!hit && s * step * p.wall > reach) break;
           if (!hit && s > 3 && here * sn > reach * 4) break;
         }
       }

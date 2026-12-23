@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Infinivase studio</title>
+<meta name="claude:search" content="Infinivase is a vase designer for 3D printing. Set the height, drag the outline, add seeded waves, choose wall thickness and download a hollow or solid STL or 3MF file. A large 3D preview of a silky vase stands on a coral ground beside the controls. Also: parametric vase generator, vase mode model maker.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<main id="stage">
+  <header>
+    <h1>infinivase</h1>
+    <div class="tools">
+      <button id="undo" type="button">Undo</button>
+      <button id="redo" type="button">Redo</button>
+      <button id="surprise" type="button" class="strong">Surprise me</button>
+    </div>
+  </header>
+  <canvas id="view" aria-label="3D preview of your vase. Drag to turn it."></canvas>
+  <div id="facts"></div>
+  <div id="colours" role="group" aria-label="Preview colour"></div>
+</main>
+
+<form id="panel">
+  <section>
+    <h2>Size</h2>
+    <div data-sliders="height width"></div>
+  </section>
+
+  <section>
+    <h2>Shape</h2>
+    <div class="chips" id="shapes"></div>
+    <p class="hint">Drag the round handles to draw your own outline. Drag the dashed line to choose where the vase is cut flat to stand.</p>
+    <svg id="outline" role="group" aria-label="Vase outline editor"></svg>
+    <button type="button" id="undrag" class="quiet">Clear my drags</button>
+    <div data-sliders="foot belly bellyAt neck neckAt rim ground"></div>
+  </section>
+
+  <section>
+    <h2>Waves</h2>
+    <div class="chips" id="patterns"></div>
+    <div class="seed">
+      <label for="seed">Seed</label>
+      <input id="seed" type="number" inputmode="numeric" min="0" max="999999" step="1">
+      <button type="button" id="shuffle">New waves</button>
+    </div>
+    <div data-sliders="intensity count stretch twist wild crest calmBase calmRim"></div>
+    <p class="hint" id="eased"></p>
+  </section>
+
+  <section>
+    <h2>Walls</h2>
+    <div data-sliders="wall floor"></div>
+    <p class="hint">Used for the hollow file. For the solid file, your slicer sets the wall.</p>
+  </section>
+
+  <footer>
+    <fieldset>
+      <legend>Download</legend>
+      <label><input type="radio" name="kind" id="kind-hollow" value="hollow" checked><span><b>Hollow</b>, with walls</span></label>
+      <label><input type="radio" name="kind" id="kind-solid" value="solid"><span><b>Solid</b> for vase mode</span></label>
+    </fieldset>
+    <div class="save">
+      <button type="button" data-save="stl" class="strong">Download STL</button>
+      <button type="button" data-save="3mf">3MF</button>
+    </div>
+    <p id="status" role="status"></p>
+  </footer>
+</form>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
