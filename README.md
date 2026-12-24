@@ -1,44 +1,56 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="72" alt="">
+
 # infinivase
 
-A web app for designing 3D printable vases. Set the size, draw the outline, make it irregular, add seeded waves, then download a hollow vase or a solid one for vase mode. Everything runs in the browser.
+**Shape a vase no one else has. Then 3D print it.**
 
-```sh
-npm install
-npm run dev     # local version
-npm test        # checks that vases are closed, within 45° and thick enough
-npm run build   # static site in dist/, works on any web host
-```
+### [Open infinivase →](https://savidini.de/infinivase/)
 
-## How it stays printable
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.webp">
+  <img src="docs/hero-light.webp" width="640" alt="A wavy vase slowly turning while its shape and colours change">
+</picture>
 
-The outer wall is a grid of radii, one column per angle. Rows can shift sideways (sway), and that shift counts against the same limit. `ease()` in `src/geometry.js` limits how far each column may lean in or out per millimetre of height. Every wall triangle has an edge along a column, so no triangle passes 45°. The limit is applied again after smoothing. The inner wall is set back by the chosen thickness in every direction, then limited the same way.
+</div>
 
-## Files
+## Make it yours
 
-| File | Job |
-| --- | --- |
-| `src/params.js` | Settings, ranges, shape presets, random vases |
-| `src/geometry.js` | Outline, waves, 45° limit, inner wall, mesh |
-| `src/noise.js` | Seeded random numbers and noise |
-| `src/files.js` | STL and 3MF writers |
-| `src/code.js` | Design codes: every setting as one line of text |
-| `src/filament.js` | Filament types, ready-made colours, finishes |
-| `src/viewer.js`, `src/outline.js`, `src/main.js` | 3D preview, outline editor, page |
+Pull the outline into shape, make it lumpy or winding, and drape it in waves. Or press **Surprise me** until one catches your eye.
 
-The solid file is meant for "Spiral vase" in PrusaSlicer, where the slicer sets the wall. The wall and floor settings apply to the hollow file only.
+<img src="docs/demo.webp" alt="Dragging the outline of a vase, adding irregularity and waves, and trying different filaments">
 
-## Preview
+## Endless shapes
 
-The 3D view uses three.js with a physically based material, a studio lighting setup drawn in code, and a small shader in `src/viewer.js` for what makes prints look like prints:
+Every slider goes from calm to very strange, and every seed gives a new vase. All of them stand on a flat base and print without supports.
 
-- **Gradient filament** changes along its length, so bands are placed by how much filament each layer uses. They get narrower where the vase is wide.
-- **Dual and triple filament** has its colours side by side and does not turn in the nozzle. The colour is chosen by which way each piece of wall faces.
-- **Print layers** are drawn at the real layer height as rounded beads. From further away, where single layers are too fine for the screen, only the slight differences between them stay visible.
+<img src="public/preview.png" alt="Four very different vases side by side">
 
-Filament and layer settings only change the preview, never the files.
+## See it in your filament
 
-## Design codes and saved designs
+One colour, a gradient that climbs the vase, or two and three colours that change with every fold.
 
-A design code starts with `IV1` and ends with a check value, so incomplete codes are refused. New settings go at the end of `ORDER` in `src/code.js`; that keeps old codes working. Changing the maths in `geometry.js` changes what existing codes look like.
+<img src="docs/filaments.png" alt="The same vase in single colour, gradient, dual colour and triple colour filament">
 
-Saved designs, the current vase and the light or dark choice live in the browser's local storage. Nothing is sent to a server.
+Switch on **Print layers** and zoom in to see how it will really look.
+
+<img src="docs/layers.png" width="600" alt="Close-up of a blue and green vase with fine print layers">
+
+## From screen to shelf
+
+1. **Design** your vase and set its height, from 6 to 40 cm.
+2. **Download** it as STL or 3MF: hollow with walls, or solid for vase mode.
+3. **Print** it standing up, without supports.
+
+Found one you like? Bookmark it in your browser, or copy its design code to open it on another computer.
+
+---
+
+<div align="center">
+
+Free, no account, and your designs never leave your browser.
+
+[MIT license](LICENSE) · [For developers](AGENTS.md)
+
+</div>

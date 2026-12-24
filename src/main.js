@@ -334,14 +334,8 @@ $('paste').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preve
 
 // Download
 
-async function deliver(filename, bytes, type) {
-  const data = new Blob([bytes], { type });
-  if (window.claude?.use) { // shown inside Claude, where plain downloads are blocked
-    const downloads = await window.claude.use('downloads');
-    if (!downloads) throw new Error('unavailable');
-    return downloads.save({ filename, data });
-  }
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: filename });
+function deliver(filename, bytes, type) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([bytes], { type })), download: filename });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
@@ -357,13 +351,13 @@ for (const b of savers) {
       const outer = buildOuter(p, exportGrid(p)), mesh = buildMesh(outer, solid ? null : buildInner(p, outer));
       const bytes = kind === 'stl' ? toSTL(mesh) : await to3MF(mesh);
       const name = `infinivase-${p.pattern}-${p.seed}-${Math.round(p.height)}mm-${solid ? 'solid' : 'hollow'}.${kind}`;
-      await deliver(name, bytes, kind === 'stl' ? 'model/stl' : 'model/3mf');
+      deliver(name, bytes, kind === 'stl' ? 'model/stl' : 'model/3mf');
       $('status').textContent = solid
         ? 'File ready. Turn on “Spiral vase” in PrusaSlicer.'
         : 'File ready. Print it as it stands, without supports.';
     } catch (e) {
       console.error(e);
-      $('status').textContent = 'The file was not saved. Please try again.';
+      $('status').textContent = 'The file could not be made. Please try again.';
     }
     savers.forEach((o) => { o.disabled = false; });
   });

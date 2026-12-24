@@ -70,8 +70,13 @@ button.icon { width: 44px; padding: 0; display: grid; place-items: center; }
 
 #panel { overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
 #panel > * { flex: none; }
-#tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: 24px; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+#tabs { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
 #tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0; min-height: 52px; color: var(--soft); }
+[role=tablist], #tabs nav { display: flex; gap: 24px; }
+#tabs nav { gap: 6px; margin-right: -11px; }
+#tabs a { color: var(--soft); font-size: 14px; min-width: 44px; padding: 0 4px; display: grid; place-items: center; text-decoration: none; }
+#tabs a:hover { color: var(--ink); }
+#tabs a svg { width: 20px; fill: currentColor; }
 #tabs [aria-selected=true] { color: var(--ink); border-color: var(--accent); }
 details { margin-top: 10px; }
 summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
