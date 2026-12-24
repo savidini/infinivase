@@ -17,7 +17,7 @@
 
 ## Make it yours
 
-Pull the outline into shape, make it lumpy or winding, and drape it in waves. Or press **Surprise me** until one catches your eye.
+Pull the outline into shape, make it lumpy or winding, and drape it in waves. Or press **Surprise me** for a new shape in a new silk filament, until one catches your eye.
 
 <img src="docs/demo.webp" alt="Dragging the outline of a vase, adding irregularity and waves, and trying different filaments">
 

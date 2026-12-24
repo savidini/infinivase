@@ -84,14 +84,17 @@ export function clean(raw) {
   return p;
 }
 
-/** A random vase, from calm to very strange. Size, walls and filament stay as they are. */
+/** A random vase, from calm to very strange, in another type of silk filament. Size and walls stay as they are. */
 export function surprise(p, random = Math.random) {
   const between = (a, b) => Math.round((a + (b - a) * random()) * 100) / 100;
   const pick = (list) => list[Math.floor(random() * list.length)];
   const near = Object.fromEntries(Object.entries(pick(Object.values(SHAPES)))
     .map(([k, v]) => [k, v + between(-0.15, 0.15)]));
+  const kind = pick(Object.keys(KINDS).filter((k) => k !== p.kind));
   return clean({
-    ...p, ...near, ground: 0,
+    ...p, ...filament(kind, pick(Object.values(PRESETS[kind]))), finish: 'silk',
+    repeats: between(1, 3), turn: (pick([0, 180]) + between(-35, 35) + 360) % 360, // the colours meet in front
+    ...near, ground: 0,
     drag: flat().map(() => [between(-0.04, 0.04), between(-0.15, 0.15)]),
     formSeed: Math.floor(random() * 1e6), lumps: between(0, 1), lopsided: between(0, 1), sway: between(0, 1),
     pattern: pick(Object.keys(PATTERNS)), seed: Math.floor(random() * 1e6),

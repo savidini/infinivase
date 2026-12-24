@@ -87,7 +87,7 @@ test('files have the right structure', async () => {
 test('a design code brings back exactly the same vase', () => {
   const r = rng(9);
   for (let i = 0; i < 200; i++) {
-    const p = surprise({ ...DEFAULTS, height: 60 + 340 * r(), wall: 0.8 + r(), kind: ['single', 'gradient', 'dual', 'tri'][i % 4], c1: Math.floor(r() * 0xffffff), turn: 45, layers: 1 }, r);
+    const p = { ...surprise({ ...DEFAULTS, height: 60 + 340 * r(), wall: 0.8 + r(), layers: 1 }, r), c1: Math.floor(r() * 0xffffff) };
     assert.deepEqual(fromCode(toCode(p)), p);
   }
   const code = toCode(DEFAULTS);
@@ -103,4 +103,17 @@ test('codes from the first version still open', () => {
 test('damaged codes are refused', () => {
   const code = toCode(DEFAULTS);
   for (const bad of ['', 'hello', code.slice(0, -9), code.replace('.1', '.2')]) assert.equal(fromCode(bad), null);
+});
+
+test('surprise always switches to another filament type, in silk', () => {
+  let p = { ...DEFAULTS, finish: 'matte' };
+  const seen = new Set();
+  for (let i = 0; i < 60; i++) {
+    const next = surprise(p);
+    assert.notEqual(next.kind, p.kind);
+    assert.equal(next.finish, 'silk');
+    seen.add(next.kind);
+    p = { ...next, finish: 'matte' };
+  }
+  assert.equal(seen.size, 4);
 });
