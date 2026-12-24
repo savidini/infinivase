@@ -22,9 +22,20 @@ The outer wall is a grid of radii, one column per angle. Rows can shift sideways
 | `src/noise.js` | Seeded random numbers and noise |
 | `src/files.js` | STL and 3MF writers |
 | `src/code.js` | Design codes: every setting as one line of text |
+| `src/filament.js` | Filament types, ready-made colours, finishes |
 | `src/viewer.js`, `src/outline.js`, `src/main.js` | 3D preview, outline editor, page |
 
 The solid file is meant for "Spiral vase" in PrusaSlicer, where the slicer sets the wall. The wall and floor settings apply to the hollow file only.
+
+## Preview
+
+The 3D view uses three.js with a physically based material, a studio lighting setup drawn in code, and a small shader in `src/viewer.js` for what makes prints look like prints:
+
+- **Gradient filament** changes along its length, so bands are placed by how much filament each layer uses. They get narrower where the vase is wide.
+- **Dual and triple filament** has its colours side by side and does not turn in the nozzle. The colour is chosen by which way each piece of wall faces.
+- **Print layers** are drawn at the real layer height as rounded beads. From further away, where single layers are too fine for the screen, only the slight differences between them stay visible.
+
+Filament and layer settings only change the preview, never the files.
 
 ## Design codes and saved designs
 

@@ -87,12 +87,17 @@ test('files have the right structure', async () => {
 test('a design code brings back exactly the same vase', () => {
   const r = rng(9);
   for (let i = 0; i < 200; i++) {
-    const p = surprise({ ...DEFAULTS, height: 60 + 340 * r(), wall: 0.8 + r(), colour: i % 4 }, r);
+    const p = surprise({ ...DEFAULTS, height: 60 + 340 * r(), wall: 0.8 + r(), kind: ['single', 'gradient', 'dual', 'tri'][i % 4], c1: Math.floor(r() * 0xffffff), turn: 45, layers: 1 }, r);
     assert.deepEqual(fromCode(toCode(p)), p);
   }
   const code = toCode(DEFAULTS);
   assert.deepEqual(fromCode(`My vase: ${code}\n`), clean(DEFAULTS));
   assert.deepEqual(fromCode(code.replace(/(.{40})/g, '$1\n')), clean(DEFAULTS), 'line breaks from a mail are fine');
+});
+
+test('codes from the first version still open', () => {
+  const p = fromCode('IV1.16v7k.ppxc.4s8.7ps.38o.3uw.6sg.4bk.0.iv0g.3h0.3uw.334.0.p1pf4.3uw.1i0g.4mo.rs.48s.0.rs.1xg.ccg.ffk.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.7r0w');
+  assert.deepEqual([p.height, p.lumps, p.wall, p.kind, p.layerHeight], [200, 0.45, 1.6, 'gradient', 0.2]);
 });
 
 test('damaged codes are refused', () => {

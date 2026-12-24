@@ -1,5 +1,7 @@
 // Every setting of a vase. Lengths are in millimetres, the rest are fractions unless noted.
 
+import { FINISHES, KINDS, PRESETS, filament } from './filament.js';
+
 export const HANDLES = 7;
 const flat = () => Array.from({ length: HANDLES }, () => [0, 0]);
 
@@ -13,7 +15,11 @@ export const DEFAULTS = {
   intensity: 0.5, count: 7, stretch: 0.6, twist: 0.1, wild: 0.55, crest: 0,
   calmBase: 0.1, calmRim: 0.25,
   wall: 1.6, floor: 2,
-  colour: 0,
+  ...filament('dual', PRESETS.dual['Blue and green']), // kind and c1 to c5
+  finish: 'silk',
+  repeats: 1, // gradient: how often the colours run through from bottom to top
+  turn: 0, // dual and triple: which way the colours face, in degrees
+  layers: 0, layerHeight: 0.2, // print preview
 };
 
 /** What a first-time visitor sees. */
@@ -31,7 +37,9 @@ export const RANGES = {
   twist: [-1, 1, 0.01], wild: [0, 1, 0.01], crest: [-1, 1, 0.01],
   calmBase: [0, 1, 0.01], calmRim: [0, 1, 0.01],
   wall: [0.8, 6, 0.1], floor: [0.8, 10, 0.1],
-  colour: [0, 3, 1],
+  ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`c${n}`, [0, 0xffffff, 1]])),
+  repeats: [0.25, 6, 0.05], turn: [0, 360, 5],
+  layers: [0, 1, 1], layerHeight: [0.08, 0.4, 0.02],
 };
 
 export const SHAPES = {
@@ -47,6 +55,14 @@ export const PATTERNS = {
   drapery: 'Drapery', swell: 'Swell', ridge: 'Ridge', weave: 'Weave',
 };
 
+export const CHOICES = { pattern: PATTERNS, kind: KINDS, finish: FINISHES };
+const WHOLE = ['seed', 'formSeed', 'count', 'layers', 'c1', 'c2', 'c3', 'c4', 'c5'];
+
+// Designs from the first version had one of four fixed colours.
+const FIRST_COLOURS = [
+  PRESETS.gradient.Lagoon, PRESETS.gradient.Pastel, [0xfff6ec, 0xf3e3ea, 0xe4ecf5], [0x20242e, 0x3b4668, 0x1a1c24],
+];
+
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 // Four decimals everywhere, so a design code gives back exactly the same vase.
 const tidy = (v) => Math.round(v * 1e4) / 1e4 + 0; // + 0 turns -0 into 0
@@ -54,19 +70,21 @@ const tidy = (v) => Math.round(v * 1e4) / 1e4 + 0; // + 0 turns -0 into 0
 /** Fills gaps and pulls every value into range, so saved or edited settings are always safe. */
 export function clean(raw) {
   const p = { ...DEFAULTS, ...raw };
+  if (raw?.c1 === undefined && FIRST_COLOURS[raw?.colour]) Object.assign(p, filament('gradient', FIRST_COLOURS[raw.colour]));
+  delete p.colour;
   for (const [k, [lo, hi]] of Object.entries(RANGES)) {
     const v = Number(p[k]);
     p[k] = Number.isFinite(v) ? tidy(clamp(v, lo, hi)) : DEFAULTS[k];
   }
-  for (const k of ['seed', 'formSeed', 'count', 'colour']) p[k] = Math.round(p[k]);
-  if (!Object.hasOwn(PATTERNS, p.pattern)) p.pattern = DEFAULTS.pattern;
+  for (const k of WHOLE) p[k] = Math.round(p[k]);
+  for (const [k, list] of Object.entries(CHOICES)) if (!Object.hasOwn(list, p[k])) p[k] = DEFAULTS[k];
   const ok = Array.isArray(p.drag) && p.drag.length === HANDLES
     && p.drag.every((d) => Array.isArray(d) && d.length === 2 && d.every(Number.isFinite));
   p.drag = ok ? p.drag.map((d) => d.map((v) => tidy(clamp(v, -1, 1)))) : flat();
   return p;
 }
 
-/** A random vase, from calm to very strange. Size, walls and colour stay as they are. */
+/** A random vase, from calm to very strange. Size, walls and filament stay as they are. */
 export function surprise(p, random = Math.random) {
   const between = (a, b) => Math.round((a + (b - a) * random()) * 100) / 100;
   const pick = (list) => list[Math.floor(random() * list.length)];

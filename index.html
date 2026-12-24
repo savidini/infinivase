@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Infinivase studio</title>
-<meta name="claude:search" content="Infinivase is a vase designer for 3D printing. Set the height, drag the outline, make it irregular, add seeded waves, choose wall thickness and download a hollow or solid STL or 3MF file. Designs can be saved in the browser or moved as a short code. A large 3D preview of a silky vase stands on a coral ground beside the controls. Also: parametric vase generator, vase mode model maker.">
+<meta name="claude:search" content="Infinivase is a vase designer for 3D printing. Set the height, drag the outline, make it irregular, add seeded waves, try gradient and dual-colour filaments, choose wall thickness and download a hollow or solid STL or 3MF file. Designs can be saved in the browser or moved as a short code. A large 3D preview of a silky vase stands on a white or dark grey ground beside the controls. Also: parametric vase generator, vase mode model maker.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/style.css">
@@ -20,9 +20,9 @@
       <button id="surprise" type="button" class="strong">Surprise me</button>
     </div>
   </header>
-  <canvas id="view" aria-label="3D preview of your vase. Drag to turn it."></canvas>
+  <canvas id="view" aria-label="3D preview of your vase. Drag to turn it, scroll to zoom, double click to reset."></canvas>
   <div id="facts"></div>
-  <div id="colours" role="group" aria-label="Preview colour"></div>
+  <button id="layers" type="button" title="Show the print layers. Zoom in to see them up close.">Print layers</button>
 </main>
 
 <form id="panel">
@@ -73,6 +73,17 @@
         <div data-sliders="twist crest calmBase calmRim"></div>
       </details>
       <p class="hint" id="eased"></p>
+    </section>
+
+    <section>
+      <h2>Filament</h2>
+      <div class="chips" id="kinds"></div>
+      <p class="hint" id="kind-note"></p>
+      <div id="presets" role="group" aria-label="Ready-made filaments"></div>
+      <div id="own" role="group" aria-label="Your own colours"></div>
+      <div data-sliders="repeats turn"></div>
+      <div class="chips" id="finishes"></div>
+      <div data-sliders="layerHeight"></div>
     </section>
 
     <section>

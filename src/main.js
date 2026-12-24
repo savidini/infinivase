@@ -1,5 +1,6 @@
 import { DEFAULTS, PATTERNS, RANGES, SHAPES, START, clean, surprise } from './params.js';
 import { DRAFT, PREVIEW, buildInner, buildMesh, buildOuter, exportGrid, measure, silhouette, tipAngle } from './geometry.js';
+import { COLOUR_COUNT, FINISHES, KINDS, PRESETS, filament, hex, swatch } from './filament.js';
 import { fromCode, toCode } from './code.js';
 import { to3MF, toSTL } from './files.js';
 import { createViewer } from './viewer.js';
@@ -26,15 +27,11 @@ const SLIDERS = {
   wild: ['Randomness', '%', 100, 'Regular', 'Wild'],
   crest: ['Crests', '%', 100, 'Puffy', 'Sharp'],
   calmBase: ['Calm the base', '%', 100], calmRim: ['Calm the rim', '%', 100],
+  repeats: ['Colour repeats', '×', 1, 'Slow change', 'Many bands'],
+  turn: ['Colour direction', '°'],
+  layerHeight: ['Layer height', 'mm'],
   wall: ['Wall thickness', 'mm'], floor: ['Floor thickness', 'mm'],
 };
-const COLOURS = {
-  Lagoon: ['#0b4fd6', '#0aa5a0', '#2fbf71', '#1573e6'],
-  Sherbet: ['#ffd84d', '#ff7fb0', '#9a8cff', '#5fd0ee'],
-  Pearl: ['#fff6ec', '#f3e3ea', '#e4ecf5'],
-  Ink: ['#20242e', '#3b4668', '#1a1c24'],
-};
-
 function load() {
   try { return clean(JSON.parse(read(KEY)) ?? START); } catch { return clean(START); }
 }
@@ -67,10 +64,10 @@ function step(from, to) {
 for (const box of document.querySelectorAll('[data-sliders]')) {
   for (const key of box.dataset.sliders.split(' ')) {
     const [name, unit, by = 1, low, high] = SLIDERS[key], [min, max, stepSize] = RANGES[key];
-    const round = (v) => Math.round(v * by * 10) / 10;
+    const places = stepSize < 0.1 && by === 1 ? 100 : 10, round = (v) => Math.round(v * by * places) / places;
     const limits = `min="${round(min)}" max="${round(max)}"`;
     const row = document.createElement('div');
-    row.className = 'slider';
+    row.className = 'slider'; row.id = `row-${key}`;
     row.innerHTML = `<label for="${key}">${name}</label>
       <input type="number" id="${key}-n" aria-label="${name}, exact value" ${limits} step="any"><i>${unit}</i>
       <input type="range" id="${key}" ${limits} step="${by === 360 ? 5 : by * stepSize}">
@@ -102,9 +99,49 @@ function sync() {
   for (const k of ['seed', 'formSeed']) if (document.activeElement !== $(k)) $(k).value = p[k];
   $('undrag').hidden = p.drag.flat().every((v) => !v);
   $('code').value = toCode(p);
-  colours.forEach((b, i) => b.setAttribute('aria-pressed', i === p.colour));
+  syncFilament();
   markShelf();
 }
+// Filament
+
+chips($('kinds'), Object.entries(KINDS), (k) => p.kind === k, (kind) => set(filament(kind, Object.values(PRESETS[kind])[0])));
+chips($('finishes'), Object.entries(FINISHES), (k) => p.finish === k, (finish) => set({ finish }));
+const NOTES = {
+  single: 'One colour throughout.',
+  gradient: 'The colour changes along the filament, so it runs through the vase from the bottom up.',
+  dual: 'Two colours side by side in the strand. Each side of the vase shows its own colour, and it shifts as you walk around.',
+  tri: 'Three colours side by side in the strand. The colour depends on which way the wall faces.',
+};
+const own = [1, 2, 3, 4, 5].map((n) => {
+  const box = Object.assign(document.createElement('input'), { type: 'color', id: `c${n}`, ariaLabel: `Colour ${n}` });
+  box.addEventListener('input', () => set({ [`c${n}`]: parseInt(box.value.slice(1), 16) }, true));
+  box.addEventListener('change', commit);
+  $('own').append(box);
+  return box;
+});
+let shownKind = '';
+function syncFilament() {
+  const count = COLOUR_COUNT[p.kind], now = own.slice(0, count).map((_, i) => p[`c${i + 1}`]);
+  if (shownKind !== p.kind) {
+    shownKind = p.kind;
+    $('presets').replaceChildren(...Object.entries(PRESETS[p.kind]).map(([name, list]) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', title: name, ariaLabel: name });
+      b.innerHTML = `<i style="background:${swatch(p.kind, list)}"></i>`;
+      b.dataset.colours = list;
+      b.addEventListener('click', () => { set(filament(p.kind, list)); commit(); });
+      return b;
+    }));
+  }
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', b.dataset.colours === String(now));
+  own.forEach((box, i) => { box.hidden = i >= count; box.value = hex(p[`c${i + 1}`]); });
+  $('kind-note').textContent = NOTES[p.kind];
+  $('row-repeats').hidden = p.kind !== 'gradient';
+  $('row-turn').hidden = !['dual', 'tri'].includes(p.kind);
+  $('row-layerHeight').hidden = !p.layers;
+  $('layers').setAttribute('aria-pressed', p.layers === 1);
+}
+$('layers').addEventListener('click', () => { set({ layers: 1 - p.layers }); commit(); });
+
 for (const k of ['seed', 'formSeed']) {
   $(k).addEventListener('input', () => { if ($(k).value !== '') set({ [k]: $(k).value }); });
   $(k).addEventListener('change', () => { $(k).value = p[k]; commit(); });
@@ -130,7 +167,7 @@ $('undrag').addEventListener('click', () => { set({ drag: DEFAULTS.drag }); comm
 $('undo').addEventListener('click', () => step(past, future));
 $('redo').addEventListener('click', () => step(future, past));
 addEventListener('keydown', (e) => {
-  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.target.matches?.('input:not([type=range]):not([type=radio])')) return;
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.target.matches?.('input:not([type=range], [type=radio], [type=color])')) return;
   e.preventDefault();
   if (e.shiftKey) step(future, past); else step(past, future);
 });
@@ -142,6 +179,21 @@ let viewer = null;
 try { viewer = createViewer($('view')); } catch { $('status').textContent = 'The 3D preview needs WebGL, which this browser has turned off. Downloads still work.'; }
 const outline = createOutline($('outline'), { get: () => p, set, commit });
 
+/** Builds a vase at preview quality and hands it to the 3D view. */
+function build(settings, grid) {
+  const outer = buildOuter(settings, grid), inner = buildInner(settings, outer), mesh = buildMesh(outer, inner), m = measure(mesh);
+  const sides = 6 * outer.cols * (outer.rows - 1), base = sides + 3 * outer.cols;
+  const inside = base + 6 * outer.cols * (inner.rows - 1);
+  viewer?.filament(settings);
+  viewer?.show(mesh, m, [0, sides, base, inside, inside + 3 * outer.cols], outer, inner);
+  return { outer, m };
+}
+
+// Changes that leave the shape alone only need new paint.
+const PAINT = ['kind', 'finish', 'c1', 'c2', 'c3', 'c4', 'c5', 'repeats', 'turn', 'layers', 'layerHeight'];
+const shapeOf = (q) => JSON.stringify({ ...q, ...Object.fromEntries(PAINT.map((k) => [k, 0])) });
+let built = '';
+
 let waiting = false;
 function render(live = false) {
   rough = live;
@@ -149,32 +201,23 @@ function render(live = false) {
   waiting = true;
   requestAnimationFrame(() => {
     waiting = false;
-    const outer = buildOuter(p, rough ? DRAFT : PREVIEW), inner = buildInner(p, outer), mesh = buildMesh(outer, inner), m = measure(mesh);
-    const sides = 6 * outer.cols * (outer.rows - 1), base = sides + 3 * outer.cols;
-    const inside = base + 6 * outer.cols * (inner.rows - 1);
-    viewer?.colour(Object.values(COLOURS)[p.colour]);
-    viewer?.show(mesh, m, [0, sides, base, inside, inside + 3 * outer.cols]);
+    const shape = shapeOf(p);
+    if (built === shape) { viewer?.filament(p); return; }
+    const { outer, m } = build(p, rough ? DRAFT : PREVIEW);
+    built = rough ? '' : shape;
     outline.body(silhouette(outer));
     const [[left, right]] = silhouette({ ...outer, rows: 1 }), cm = (v) => (v / 10).toFixed(1);
+    const tips = tipAngle(outer, m.weightAt) < 8;
     $('facts').innerHTML = [
       [`${cm(m.size[0])} × ${cm(m.size[1])} × ${cm(m.size[2])} cm`, 'overall size, waves included'],
-      [`${cm(right - left)} cm`, tipAngle(outer, m.weightAt) < 8 ? 'base, may tip over' : 'base width'],
+      [`${cm(right - left)} cm`, tips ? 'base, may tip over' : 'base width', tips ? 'warn' : ''],
       [`${Math.min(45, Math.ceil(m.overhang))}°`, 'steepest overhang'],
       [`${Math.round((m.volume / 1000) * 1.24)} g`, 'hollow, in PLA'],
-    ].map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join('');
+    ].map(([a, b, c = '']) => `<span class="${c}"><b>${a}</b>${b}</span>`).join('');
     $('eased').textContent = outer.eased > 0.4
       ? 'Parts of this vase were softened to stay within 45°. Longer waves and less sway keep more depth.' : '';
   });
 }
-
-const colours = Object.entries(COLOURS).map(([name, stops], colour) => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.title = name; b.setAttribute('aria-label', name);
-  b.innerHTML = `<i style="background:linear-gradient(0deg,${stops})"></i>`;
-  b.addEventListener('click', () => { set({ colour }); commit(); });
-  $('colours').append(b);
-  return b;
-});
 
 // Light and dark. Follows the system until the button is used.
 
@@ -212,7 +255,18 @@ function readShelf() {
     return JSON.parse(read(SHELF)).filter((d) => fromCode(String(d.code)) && /^data:image\/(webp|png);base64,[\w+/=]*$|^$/.test(d.picture));
   } catch { return []; }
 }
+const LOOK = 2;
 let shelf = readShelf();
+
+// Pictures from the first version have its red ground baked in, so they are taken again.
+function retake() {
+  const old = shelf.findIndex((d) => d.look !== LOOK);
+  if (old < 0 || !viewer) return;
+  build(fromCode(shelf[old].code), DRAFT);
+  const picture = viewer.snapshot();
+  built = ''; render();
+  if (storeShelf(shelf.map((d, i) => (i === old ? { ...d, picture, look: LOOK } : d)))) setTimeout(retake, 60);
+}
 
 function storeShelf(next) {
   if (!write(SHELF, JSON.stringify(next))) {
@@ -255,7 +309,7 @@ $('keep').addEventListener('click', () => {
   if (shelf.some((d) => d.code === code)) { remove(code); return; }
   let picture = '';
   try { picture = viewer?.snapshot() ?? ''; } catch { /* saved without a picture */ }
-  if (storeShelf([{ code, picture }, ...shelf])) $('status').textContent = 'Saved in this browser.';
+  if (storeShelf([{ code, picture, look: LOOK }, ...shelf])) $('status').textContent = 'Saved in this browser.';
 });
 // Another tab saved or removed something.
 addEventListener('storage', (e) => { if (e.key === SHELF) { shelf = readShelf(); drawShelf(); } });
@@ -315,4 +369,4 @@ for (const b of savers) {
   });
 }
 
-show('design'); save(); sync(); render(); drawShelf();
+show('design'); save(); sync(); render(); drawShelf(); setTimeout(retake, 800);
