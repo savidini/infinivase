@@ -4,6 +4,7 @@ import { buildInner, buildMesh, buildOuter, exportGrid, measure } from '../src/g
 import { DEFAULTS, PATTERNS, SHAPES, clean, surprise } from '../src/params.js';
 import { rng } from '../src/noise.js';
 import { to3MF, toSTL } from '../src/files.js';
+import { fromCode, toCode } from '../src/code.js';
 
 /** Every edge must be used once in each direction: closed, and facing one way. */
 function assertClosed({ indices: t }, vertices) {
@@ -19,6 +20,7 @@ function assertClosed({ indices: t }, vertices) {
 }
 
 const hard = { intensity: 1, stretch: 0, wild: 1, calmBase: 0, calmRim: 0 };
+const odd = { lumps: 1, lopsided: 1, sway: 1 };
 const random = rng(1);
 const cases = {
   default: DEFAULTS,
@@ -27,6 +29,9 @@ const cases = {
   'short and wide': { height: 60, width: 300, foot: 0.15, belly: 1, rim: 0.15, ...hard },
   'tall and thin': { height: 400, width: 40, foot: 0.15, wall: 6, ...hard },
   'raised ground': { ground: 0.45, foot: 0.15 },
+  ...Object.fromEntries([1, 2, 3, 4].map((formSeed) => [`strangest form ${formSeed}`, { ...odd, ...(formSeed > 2 ? hard : {}), formSeed }])),
+  'strange, short and wide': { ...odd, ...hard, height: 60, width: 300 },
+  'strange, tall and thin': { ...odd, height: 400, width: 40, wall: 3 },
   'dragged outline': { drag: [[0, -0.4], [0.3, 0.5], [-0.2, -0.6], [0, 0.5], [0, -0.5], [0, 0.4], [0, -0.3]] },
   ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`random ${i}`, surprise(DEFAULTS, random)])),
 };
@@ -47,9 +52,9 @@ for (const [name, raw] of Object.entries(cases)) {
 }
 
 test('wall is never thinner than asked, measured between surfaces', () => {
-  const p = clean({ intensity: 0.8, wall: 2 });
+  const p = clean({ ...odd, intensity: 0.8, wall: 2 });
   const outer = buildOuter(p, exportGrid(p)), inner = buildInner(p, outer);
-  const at = (g, i, j) => { const a = (j / g.cols) * Math.PI * 2, r = g.r[i * g.cols + ((j + g.cols) % g.cols)]; return [r * Math.cos(a), r * Math.sin(a), g.z[i]]; };
+  const at = (g, i, j) => { const a = (j / g.cols) * Math.PI * 2, r = g.r[i * g.cols + ((j + g.cols) % g.cols)]; return [g.x[i] + r * Math.cos(a), g.y[i] + r * Math.sin(a), g.z[i]]; };
   let least = Infinity;
   for (let i = 5; i < inner.rows; i += 9) for (let j = 0; j < inner.cols; j += 5) {
     const q = at(inner, i, j), row = Math.round(q[2] / outer.z[1]);
@@ -77,4 +82,20 @@ test('files have the right structure', async () => {
   const mesh = buildMesh(buildOuter(DEFAULTS, { cols: 32, rows: 20 }));
   assert.equal(toSTL(mesh).length, 84 + 50 * (mesh.indices.length / 3));
   assert.deepEqual([...(await to3MF(mesh)).slice(0, 4)], [0x50, 0x4b, 3, 4]);
+});
+
+test('a design code brings back exactly the same vase', () => {
+  const r = rng(9);
+  for (let i = 0; i < 200; i++) {
+    const p = surprise({ ...DEFAULTS, height: 60 + 340 * r(), wall: 0.8 + r(), colour: i % 4 }, r);
+    assert.deepEqual(fromCode(toCode(p)), p);
+  }
+  const code = toCode(DEFAULTS);
+  assert.deepEqual(fromCode(`My vase: ${code}\n`), clean(DEFAULTS));
+  assert.deepEqual(fromCode(code.replace(/(.{40})/g, '$1\n')), clean(DEFAULTS), 'line breaks from a mail are fine');
+});
+
+test('damaged codes are refused', () => {
+  const code = toCode(DEFAULTS);
+  for (const bad of ['', 'hello', code.slice(0, -9), code.replace('.1', '.2')]) assert.equal(fromCode(bad), null);
 });

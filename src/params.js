@@ -8,11 +8,16 @@ export const DEFAULTS = {
   foot: 0.62, belly: 1, bellyAt: 0.42, neck: 0.5, neckAt: 0.88, rim: 0.56,
   drag: flat(), // [height, radius] offset of each outline handle
   ground: 0,
+  formSeed: 311, lumps: 0, lopsided: 0, sway: 0, // irregularity of the overall shape
   pattern: 'drapery', seed: 4207,
   intensity: 0.5, count: 7, stretch: 0.6, twist: 0.1, wild: 0.55, crest: 0,
   calmBase: 0.1, calmRim: 0.25,
   wall: 1.6, floor: 2,
+  colour: 0,
 };
+
+/** What a first-time visitor sees. */
+export const START = { ...DEFAULTS, formSeed: 88, lumps: 0.45, lopsided: 0.5, sway: 0.4 };
 
 /** [min, max, step] */
 export const RANGES = {
@@ -20,11 +25,13 @@ export const RANGES = {
   foot: [0.15, 1, 0.01], belly: [0.2, 1, 0.01], bellyAt: [0.15, 0.7, 0.01],
   neck: [0.15, 1, 0.01], neckAt: [0.75, 0.95, 0.01], rim: [0.15, 1, 0.01],
   ground: [0, 0.45, 0.01],
+  formSeed: [0, 999999, 1], lumps: [0, 1, 0.01], lopsided: [0, 1, 0.01], sway: [0, 1, 0.01],
   seed: [0, 999999, 1],
   intensity: [0, 1, 0.01], count: [2, 24, 1], stretch: [0, 1, 0.01],
   twist: [-1, 1, 0.01], wild: [0, 1, 0.01], crest: [-1, 1, 0.01],
   calmBase: [0, 1, 0.01], calmRim: [0, 1, 0.01],
   wall: [0.8, 6, 0.1], floor: [0.8, 10, 0.1],
+  colour: [0, 3, 1],
 };
 
 export const SHAPES = {
@@ -41,34 +48,37 @@ export const PATTERNS = {
 };
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// Four decimals everywhere, so a design code gives back exactly the same vase.
+const tidy = (v) => Math.round(v * 1e4) / 1e4 + 0; // + 0 turns -0 into 0
 
 /** Fills gaps and pulls every value into range, so saved or edited settings are always safe. */
 export function clean(raw) {
   const p = { ...DEFAULTS, ...raw };
   for (const [k, [lo, hi]] of Object.entries(RANGES)) {
     const v = Number(p[k]);
-    p[k] = Number.isFinite(v) ? clamp(v, lo, hi) : DEFAULTS[k];
+    p[k] = Number.isFinite(v) ? tidy(clamp(v, lo, hi)) : DEFAULTS[k];
   }
-  p.seed = Math.round(p.seed);
-  p.count = Math.round(p.count);
+  for (const k of ['seed', 'formSeed', 'count', 'colour']) p[k] = Math.round(p[k]);
   if (!Object.hasOwn(PATTERNS, p.pattern)) p.pattern = DEFAULTS.pattern;
   const ok = Array.isArray(p.drag) && p.drag.length === HANDLES
     && p.drag.every((d) => Array.isArray(d) && d.length === 2 && d.every(Number.isFinite));
-  p.drag = ok ? p.drag.map((d) => d.map((v) => clamp(v, -1, 1))) : flat();
+  p.drag = ok ? p.drag.map((d) => d.map((v) => tidy(clamp(v, -1, 1)))) : flat();
   return p;
 }
 
-/** A random but sensible vase. Size and print settings stay as they are. */
+/** A random vase, from calm to very strange. Size, walls and colour stay as they are. */
 export function surprise(p, random = Math.random) {
-  const between = (a, b) => a + (b - a) * random();
+  const between = (a, b) => Math.round((a + (b - a) * random()) * 100) / 100;
   const pick = (list) => list[Math.floor(random() * list.length)];
   const near = Object.fromEntries(Object.entries(pick(Object.values(SHAPES)))
-    .map(([k, v]) => [k, v + between(-0.1, 0.1)]));
+    .map(([k, v]) => [k, v + between(-0.15, 0.15)]));
   return clean({
-    ...p, ...near, drag: flat(), ground: 0,
+    ...p, ...near, ground: 0,
+    drag: flat().map(() => [between(-0.04, 0.04), between(-0.15, 0.15)]),
+    formSeed: Math.floor(random() * 1e6), lumps: between(0, 1), lopsided: between(0, 1), sway: between(0, 1),
     pattern: pick(Object.keys(PATTERNS)), seed: Math.floor(random() * 1e6),
-    intensity: between(0.25, 0.85), count: between(3, 13), stretch: between(0.35, 0.9),
-    twist: between(-0.5, 0.5), wild: between(0.15, 0.9), crest: between(-0.6, 0.6),
+    intensity: between(0.15, 0.95), count: between(2, 14), stretch: between(0.3, 1),
+    twist: between(-0.6, 0.6), wild: between(0, 1), crest: between(-0.7, 0.7),
     calmBase: between(0, 0.4), calmRim: between(0, 0.6),
   });
 }

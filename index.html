@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Infinivase studio</title>
-<meta name="claude:search" content="Infinivase is a vase designer for 3D printing. Set the height, drag the outline, add seeded waves, choose wall thickness and download a hollow or solid STL or 3MF file. A large 3D preview of a silky vase stands on a coral ground beside the controls. Also: parametric vase generator, vase mode model maker.">
+<meta name="claude:search" content="Infinivase is a vase designer for 3D printing. Set the height, drag the outline, make it irregular, add seeded waves, choose wall thickness and download a hollow or solid STL or 3MF file. Designs can be saved in the browser or moved as a short code. A large 3D preview of a silky vase stands on a coral ground beside the controls. Also: parametric vase generator, vase mode model maker.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/style.css">
@@ -13,8 +13,10 @@
   <header>
     <h1>infinivase</h1>
     <div class="tools">
-      <button id="undo" type="button">Undo</button>
-      <button id="redo" type="button">Redo</button>
+      <button id="theme" type="button" class="icon" aria-label="Switch between light and dark" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18z" stroke="none"/><circle cx="12" cy="12" r="9"/></svg></button>
+      <button id="undo" type="button" class="icon" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2"/></svg></button>
+      <button id="redo" type="button" class="icon" aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h2"/></svg></button>
+      <button id="keep" type="button" class="icon" aria-label="Save this design" title="Save this design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
       <button id="surprise" type="button" class="strong">Surprise me</button>
     </div>
   </header>
@@ -24,37 +26,83 @@
 </main>
 
 <form id="panel">
-  <section>
-    <h2>Size</h2>
-    <div data-sliders="height width"></div>
-  </section>
+  <div id="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-design" aria-controls="design">Design</button>
+    <button type="button" role="tab" id="tab-saved" aria-controls="saved">Saved <span id="count-saved"></span></button>
+  </div>
 
-  <section>
-    <h2>Shape</h2>
-    <div class="chips" id="shapes"></div>
-    <p class="hint">Drag the round handles to draw your own outline. Drag the dashed line to choose where the vase is cut flat to stand.</p>
-    <svg id="outline" role="group" aria-label="Vase outline editor"></svg>
-    <button type="button" id="undrag" class="quiet">Clear my drags</button>
-    <div data-sliders="foot belly bellyAt neck neckAt rim ground"></div>
-  </section>
+  <div id="design" role="tabpanel" aria-labelledby="tab-design">
+    <section>
+      <h2>Size</h2>
+      <div data-sliders="height width"></div>
+    </section>
 
-  <section>
-    <h2>Waves</h2>
-    <div class="chips" id="patterns"></div>
-    <div class="seed">
-      <label for="seed">Seed</label>
-      <input id="seed" type="number" inputmode="numeric" min="0" max="999999" step="1">
-      <button type="button" id="shuffle">New waves</button>
-    </div>
-    <div data-sliders="intensity count stretch twist wild crest calmBase calmRim"></div>
-    <p class="hint" id="eased"></p>
-  </section>
+    <section>
+      <h2>Shape</h2>
+      <div class="chips" id="shapes"></div>
+      <svg id="outline" role="group" aria-label="Vase outline editor"></svg>
+      <p class="hint">Drag the dots to reshape; the filled area is the real vase. Drag the dashed line to choose where the vase is cut flat to stand.</p>
+      <button type="button" id="undrag" class="quiet">Clear my drags</button>
+      <details>
+        <summary>Exact shape</summary>
+        <div data-sliders="foot belly bellyAt neck neckAt rim ground"></div>
+      </details>
+    </section>
 
-  <section>
-    <h2>Walls</h2>
-    <div data-sliders="wall floor"></div>
-    <p class="hint">Used for the hollow file. For the solid file, your slicer sets the wall.</p>
-  </section>
+    <section>
+      <h2>Irregular shape</h2>
+      <div class="seed">
+        <label for="formSeed">Seed</label>
+        <input id="formSeed" type="number" inputmode="numeric" min="0" max="999999" step="1">
+        <button type="button" data-roll="formSeed">New shape</button>
+      </div>
+      <div data-sliders="lumps lopsided sway"></div>
+    </section>
+
+    <section>
+      <h2>Waves</h2>
+      <div class="chips" id="patterns"></div>
+      <div class="seed">
+        <label for="seed">Seed</label>
+        <input id="seed" type="number" inputmode="numeric" min="0" max="999999" step="1">
+        <button type="button" data-roll="seed">New waves</button>
+      </div>
+      <div data-sliders="intensity count stretch wild"></div>
+      <details>
+        <summary>More wave settings</summary>
+        <div data-sliders="twist crest calmBase calmRim"></div>
+      </details>
+      <p class="hint" id="eased"></p>
+    </section>
+
+    <section>
+      <h2>Walls</h2>
+      <div data-sliders="wall floor"></div>
+      <p class="hint">For the hollow file. With the solid file, your slicer sets the wall.</p>
+    </section>
+  </div>
+
+  <div id="saved" role="tabpanel" aria-labelledby="tab-saved">
+    <section>
+      <h2>Saved designs</h2>
+      <p class="hint" id="empty">Nothing saved yet. The bookmark button above the vase keeps a design here, in this browser.</p>
+      <ul id="shelf"></ul>
+    </section>
+    <section>
+      <h2>Design code</h2>
+      <p class="hint">This line holds every setting. Open it on another computer to carry on there.</p>
+      <div class="code">
+        <input id="code" readonly aria-label="Code for this design" spellcheck="false">
+        <button type="button" id="copy">Copy</button>
+      </div>
+      <label for="paste" class="name">Open a code</label>
+      <div class="code">
+        <input id="paste" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" id="open">Open</button>
+      </div>
+      <p class="hint" id="paste-note" role="status"></p>
+    </section>
+  </div>
 
   <footer>
     <fieldset>

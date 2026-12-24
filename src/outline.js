@@ -23,7 +23,7 @@ export function createOutline(svg, { get, set, commit }) {
     return g;
   });
 
-  let box = {}, mean = [];
+  let box = {}, edges = [];
   const x = (r, side = 1) => box.w / 2 + side * r * box.half;
   const y = (t) => box.top + (1 - t) * box.tall;
 
@@ -38,7 +38,9 @@ export function createOutline(svg, { get, set, commit }) {
     const at = (side) => ([t, r]) => `${x(r, side).toFixed(1)} ${y(t).toFixed(1)}`;
     const mirror = (list) => `M${list.map(at(1)).join('L')}L${[...list].reverse().map(at(-1)).join('L')}Z`;
     cut.setAttribute('d', p.ground ? mirror(steps.map((s) => [s * p.ground, f(s * p.ground)])) : '');
-    body.setAttribute('d', mean.length ? mirror(mean.map((r, i) => [p.ground + (1 - p.ground) * (i / (mean.length - 1)), r / (p.width / 2)])) : '');
+    // The filled shape is the real vase seen from the front, with its irregularity.
+    const spot = (side) => (e, i) => `${(w / 2 + e[side] * scale).toFixed(1)} ${y(p.ground + (1 - p.ground) * (i / (edges.length - 1))).toFixed(1)}`;
+    body.setAttribute('d', edges.length ? `M${edges.map(spot(1)).join('L')}L${edges.map(spot(0)).reverse().join('L')}Z` : '');
     wish.setAttribute('d', mirror(steps.map((t) => [t, f(t)])));
     pts.forEach(([t, r], i) => knobs[i].setAttribute('transform', `translate(${x(r)} ${y(t)})`));
     const gy = y(p.ground);
@@ -54,7 +56,7 @@ export function createOutline(svg, { get, set, commit }) {
     const p = get(), plain = handles({ ...p, drag: p.drag.map(() => [0, 0]) })[i];
     const drag = p.drag.map((d) => [...d]);
     drag[i] = [i === 0 || i === knobs.length - 1 ? 0 : t - plain[0], Math.min(1, Math.max(0.1, r)) - plain[1]];
-    set({ drag });
+    set({ drag }, true);
   }
 
   function draggable(el, onMove) {
@@ -76,7 +78,7 @@ export function createOutline(svg, { get, set, commit }) {
       move(i, t + d[0], r + d[1]); commit();
     });
   });
-  draggable(line, (_, t) => set({ ground: Math.round(Math.min(0.45, Math.max(0, t)) * 100) / 100 }));
+  draggable(line, (_, t) => set({ ground: Math.round(Math.min(0.45, Math.max(0, t)) * 100) / 100 }, true));
   line.addEventListener('keydown', (e) => {
     const d = { ArrowUp: 0.01, ArrowDown: -0.01 }[e.key];
     if (!d) return;
@@ -85,5 +87,5 @@ export function createOutline(svg, { get, set, commit }) {
 
   const sized = new ResizeObserver(draw);
   sized.observe(svg);
-  return { body(list) { mean = list; draw(); } };
+  return { body(list) { edges = list; draw(); } };
 }

@@ -17,7 +17,7 @@ export function createViewer(canvas) {
   key.position.set(-2, 1.5, 2.5);
   scene.add(key);
 
-  const material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.25, sheen: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  const material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.25, clearcoat: 0.35, clearcoatRoughness: 0.3 });
   const vase = new THREE.Mesh(new THREE.BufferGeometry(), material);
   vase.rotation.x = -Math.PI / 2; // files are z up, three.js is y up
   scene.add(vase);
@@ -81,8 +81,9 @@ export function createViewer(canvas) {
 
   return {
     /** Shows a mesh. parts lists the first index of each region that should keep a crisp edge. */
-    show(mesh, bounds, parts) {
+    show(mesh, { size: bounds, middle }, parts) {
       size = bounds;
+      vase.position.set(-middle[0], 0, middle[1]);
       const { positions, indices } = mesh, seen = new Map(), pos = [], idx = new Uint32Array(indices.length);
       let part = 0;
       for (let i = 0; i < indices.length; i++) {
@@ -105,5 +106,13 @@ export function createViewer(canvas) {
       frame();
     },
     colour(list) { stops = list; tint(); ask(); },
+    /** A small square picture of the vase, as a data URL. */
+    snapshot(side = 220) {
+      draw();
+      const { width: w, height: h } = canvas, cut = Math.min(w, h) * 0.86; // trims the empty edge
+      const out = Object.assign(document.createElement('canvas'), { width: side, height: side });
+      out.getContext('2d').drawImage(canvas, (w - cut) / 2, (h - cut) / 2, cut, cut, 0, 0, side, side);
+      return out.toDataURL('image/webp', 0.8);
+    },
   };
 }
