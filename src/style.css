@@ -40,11 +40,14 @@ p { margin: 0; }
 .tools { display: flex; gap: 8px; }
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #view:active { cursor: grabbing; }
-#facts { position: absolute; left: 24px; bottom: 28px; max-width: calc(100% - 200px); display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 14px; pointer-events: none; }
-#facts b { display: block; font: 650 20px/1.2 'Gabarito Variable', system-ui, sans-serif; }
-#legal { position: absolute; left: 14px; bottom: 0; padding: 4px 10px; font-size: 11px; line-height: 1.2; color: var(--soft); text-decoration: none; }
+/* Bottom of the 3D view. The button lines up with the download buttons next to it. */
+#bar { position: absolute; inset: auto 24px 24px; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); gap: 16px; align-items: end; pointer-events: none; }
+#bar > :not(#facts) { pointer-events: auto; }
+#facts { justify-self: start; display: flex; gap: 18px; font-size: 14px; line-height: 20px; }
+#facts b { display: block; font: 650 18px/1.3 'Gabarito Variable', system-ui, sans-serif; }
+#legal { padding: 0 6px; border-radius: 8px; font-size: 11px; line-height: 20px; color: var(--soft); text-decoration: none; }
 #legal:hover { text-decoration: underline; }
-#layers { position: absolute; right: 24px; bottom: 28px; }
+#layers { justify-self: end; }
 #layers[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 #presets { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px -5px 6px; }
 #presets button { width: 44px; padding: 5px; border: 0; }
@@ -129,7 +132,7 @@ input[type=range] { grid-column: 1 / -1; width: 100%; height: 36px; margin: 0; a
 #outline g:focus-visible .knob, #outline g:focus-visible .grip { stroke: var(--ink); stroke-width: 4; }
 #outline text { fill: var(--soft); font-size: 13px; }
 
-footer { position: sticky; bottom: 0; margin-top: auto; background: var(--panel); border-top: 1px solid var(--line); padding: 14px 24px 16px; }
+footer { position: sticky; bottom: 0; margin-top: auto; background: var(--panel); border-top: 1px solid var(--line); padding: 16px 24px 24px; }
 fieldset { border: 0; margin: 0 0 10px; padding: 0; }
 legend { font-size: 20px; font-weight: 650; padding: 0; margin-bottom: 4px; }
 fieldset label { display: flex; gap: 10px; align-items: center; min-height: 32px; cursor: pointer; }
@@ -137,7 +140,7 @@ fieldset input { width: 20px; height: 20px; margin: 0; accent-color: var(--accen
 .save { display: flex; gap: 8px; }
 .save .strong { flex: 1; }
 #status { font-size: 14px; color: var(--soft); }
-#status:not(:empty) { margin-top: 8px; }
+#status:not(:empty) { margin-bottom: 8px; }
 
 .page { display: block; overflow: auto; background: var(--stage); }
 .page main { max-width: 560px; margin: 0 auto; padding: 12vh 20px 40px; }
@@ -145,7 +148,18 @@ fieldset input { width: 20px; height: 20px; margin: 0; accent-color: var(--accen
 .page p { color: var(--soft); margin-top: 16px; }
 .page a { color: inherit; }
 
-@media (max-width: 859px) {
+/* Fewer facts on smaller windows, so the middle stays free. */
+@media (max-width: 1499px) { #facts span:nth-child(3) { display: none; } }
+@media (max-width: 1339px) { #facts span:nth-child(4) { display: none; } }
+@media (min-width: 900px) and (max-width: 1099px) {
+  body { grid-template-columns: minmax(0, 1fr) 340px; }
+  #stage header { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+  #bar { inset-inline: 16px; }
+  #facts { gap: 14px; }
+  #facts b { font-size: 16px; }
+}
+@media (max-width: 899px) {
   body { grid-template: 46% minmax(0, 1fr) / minmax(0, 1fr); }
   #stage header { padding: 8px 12px; flex-wrap: nowrap; gap: 6px; }
   h1 { font-size: 22px; }
@@ -156,10 +170,11 @@ fieldset input { width: 20px; height: 20px; margin: 0; accent-color: var(--accen
   #tabs button { min-height: 46px; }
   #view { inset: 60px 0 62px; height: calc(100% - 122px); }
   #stage { border-right: 0; border-bottom: 1px solid var(--line); }
-  #legal { left: 6px; }
-  #facts { left: 16px; bottom: 20px; max-width: calc(100% - 140px); gap: 0 18px; flex-wrap: nowrap; font-size: 13px; line-height: 1.3; }
+  #bar { display: contents; }
+  #legal { position: absolute; left: 6px; bottom: 0; padding: 4px 10px; line-height: 1.2; }
+  #facts { position: absolute; left: 16px; bottom: 20px; max-width: calc(100% - 140px); gap: 0 18px; flex-wrap: nowrap; font-size: 13px; line-height: 1.3; }
   #facts b { font-size: 16px; }
-  #layers { right: 12px; bottom: 14px; padding: 6px 12px; font-size: 14px; }
+  #layers { position: absolute; right: 12px; bottom: 14px; padding: 6px 12px; font-size: 14px; }
   section { padding: 20px 16px; }
   footer { padding: 6px 16px 12px; }
   fieldset { display: flex; gap: 0 18px; margin-bottom: 4px; }

@@ -32,9 +32,11 @@
     </div>
   </header>
   <canvas id="view" aria-label="3D preview of your vase. Drag to turn it, scroll to zoom, double click to reset."></canvas>
-  <div id="facts"></div>
-  <button id="layers" type="button" title="Show the print layers. Zoom in to see them up close.">Print layers</button>
-  <!-- legal --><a id="legal" href="./legal.html">Impressum</a><!-- /legal -->
+  <div id="bar">
+    <div id="facts"></div>
+    <!-- legal --><a id="legal" href="./legal.html">Impressum</a><!-- /legal -->
+    <button id="layers" type="button" title="Show the print layers. Zoom in to see them up close.">Print layers</button>
+  </div>
 </main>
 
 <form id="panel">
@@ -138,11 +140,11 @@
       <label><input type="radio" name="kind" id="kind-hollow" value="hollow" checked><span><b>Hollow</b>, with walls</span></label>
       <label><input type="radio" name="kind" id="kind-solid" value="solid"><span><b>Solid</b> for vase mode</span></label>
     </fieldset>
+    <p id="status" role="status"></p>
     <div class="save">
       <button type="button" data-save="stl" class="strong">Download STL</button>
       <button type="button" data-save="3mf">3MF</button>
     </div>
-    <p id="status" role="status"></p>
   </footer>
 </form>
 <script type="module" src="/src/main.js"></script>

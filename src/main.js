@@ -209,9 +209,9 @@ function render(live = false) {
     const [[left, right]] = silhouette({ ...outer, rows: 1 }), cm = (v) => (v / 10).toFixed(1);
     const tips = tipAngle(outer, m.weightAt) < 8;
     $('facts').innerHTML = [
-      [`${cm(m.size[0])} × ${cm(m.size[1])} × ${cm(m.size[2])} cm`, 'overall size, waves included'],
-      [`${cm(right - left)} cm`, tips ? 'base, may tip over' : 'base width', tips ? 'warn' : ''],
-      [`${Math.min(45, Math.ceil(m.overhang))}°`, 'steepest overhang'],
+      [`${cm(m.size[0])} × ${cm(m.size[1])} × ${cm(m.size[2])} cm`, 'overall size'],
+      [`${cm(right - left)} cm`, tips ? 'may tip over' : 'base', tips ? 'warn' : ''],
+      [`${Math.min(45, Math.ceil(m.overhang))}°`, 'overhang'],
       [`${Math.round((m.volume / 1000) * 1.24)} g`, 'hollow, in PLA'],
     ].map(([a, b, c = '']) => `<span class="${c}"><b>${a}</b>${b}</span>`).join('');
     $('eased').textContent = outer.eased > 0.4
