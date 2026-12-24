@@ -22,6 +22,8 @@ The site lives at https://savidini.de/infinivase/, served by GitHub Pages under 
 
 All paths in the build are relative, so the site works at any address. If the address changes, update `VITE_SITE` in `.env`, which is only used for link previews.
 
+The legal notice (`legal.html`) needs a name and postal address. They live only in the repository secret `LEGAL_NOTICE`, one line each, and are filled in while building. Never commit them: this repository is public and its history is permanent. Without the secret, the page and its link are left out.
+
 ## Files
 
 | File | Job |
@@ -35,6 +37,7 @@ All paths in the build are relative, so the site works at any address. If the ad
 | `src/viewer.js` | 3D view, lighting and the filament and layer shader |
 | `src/outline.js` | Outline editor |
 | `src/main.js` | Page: controls, history, saved designs, downloads |
+| `legal.html` | Legal notice, without the address |
 | `public/` | Icons and the link preview picture, copied as they are |
 | `docs/` | Pictures for the README |
 

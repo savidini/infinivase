@@ -135,7 +135,16 @@ fieldset input { width: 20px; height: 20px; margin: 0; accent-color: var(--accen
 .save { display: flex; gap: 8px; }
 .save .strong { flex: 1; }
 #status { font-size: 14px; color: var(--soft); }
-#status:not(:empty) { margin-top: 8px; }
+.last { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.last #status:not(:empty), .last a { margin-top: 8px; }
+.last a { color: var(--soft); font-size: 13px; text-decoration: none; flex: none; margin-left: auto; }
+.last a:hover { text-decoration: underline; }
+
+.page { display: block; overflow: auto; background: var(--stage); }
+.page main { max-width: 560px; margin: 0 auto; padding: 12vh 20px 40px; }
+.page address { font-style: normal; margin: 20px 0; }
+.page p { color: var(--soft); margin-top: 16px; }
+.page a { color: inherit; }
 
 @media (max-width: 859px) {
   body { grid-template: 46% minmax(0, 1fr) / minmax(0, 1fr); }
