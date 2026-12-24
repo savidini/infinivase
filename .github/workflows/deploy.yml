@@ -31,7 +31,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          LEGAL_NOTICE: ${{ secrets.LEGAL_NOTICE }}
+          LEGAL_SOURCE: https://savidini.de/legal/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

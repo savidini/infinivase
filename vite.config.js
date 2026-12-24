@@ -1,27 +1,37 @@
 import { defineConfig } from 'vite';
 
-// The name and address for the legal notice, one line each. It comes from the
-// environment (a repository secret when deploying), so it never enters this repository.
-// Without it, the site is built with no legal page and no link to one.
-const notice = (process.env.LEGAL_NOTICE ?? '').trim();
-if (!notice && process.env.CI) console.log('::warning::LEGAL_NOTICE is not set, so the site has no legal notice.');
+/**
+ * Lines of the first <address> on the page LEGAL_SOURCE points to: name and postal address.
+ * Read while building, so they never enter this repository. Errors never show what was found,
+ * because build logs are public.
+ */
+async function readNotice(url) {
+  const page = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  const block = page.ok && (await page.text()).match(/<address[^>]*>(.*?)<\/address>/s)?.[1];
+  const lines = (block || '').replace(/<[^>]*>/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 3 || lines.length > 5 || lines.join().includes('@')) {
+    throw new Error(`No name and address found at ${url}, so the legal notice can't be built.`);
+  }
+  return lines.join('<br>');
+}
 
-const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const legal = {
-  name: 'legal-notice',
-  transformIndexHtml: {
-    order: 'pre',
-    handler: (html) => html
-      .replace(/<!-- legal -->.*?<!-- \/legal -->/gs, (link) => (notice ? link : ''))
-      .replace('<!-- legal notice -->', () => notice.split(/\r?\n/).map((l) => escape(l.trim())).join('<br>')),
-  },
-};
-
-export default defineConfig({
-  base: './', // relative paths, so the built site works from any folder or host
-  build: {
-    chunkSizeWarningLimit: 900,
-    rollupOptions: { input: ['index.html', ...(notice ? ['legal.html'] : [])] },
-  },
-  plugins: [legal],
+export default defineConfig(async () => {
+  // Set when deploying. Without it, the legal page and its link are left out.
+  const notice = process.env.LEGAL_SOURCE ? await readNotice(process.env.LEGAL_SOURCE) : '';
+  return {
+    base: './', // relative paths, so the built site works from any folder or host
+    build: {
+      chunkSizeWarningLimit: 900,
+      rollupOptions: { input: ['index.html', ...(notice ? ['legal.html'] : [])] },
+    },
+    plugins: [{
+      name: 'legal-notice',
+      transformIndexHtml: {
+        order: 'pre',
+        handler: (html) => html
+          .replace(/<!-- legal -->.*?<!-- \/legal -->/gs, (link) => (notice ? link : ''))
+          .replace('<!-- legal notice -->', () => notice),
+      },
+    }],
+  };
 });

@@ -22,7 +22,7 @@ The site lives at https://savidini.de/infinivase/, served by GitHub Pages under 
 
 All paths in the build are relative, so the site works at any address. If the address changes, update `VITE_SITE` in `.env`, which is only used for link previews.
 
-The legal notice (`legal.html`) needs a name and postal address. They live only in the repository secret `LEGAL_NOTICE`, one line each, and are filled in while building. Never commit them: this repository is public and its history is permanent. Without the secret, the page and its link are left out.
+The legal notice (`legal.html`) shows a name and postal address. The deploy reads them from the `<address>` on the page set as `LEGAL_SOURCE` in the workflow, so a change there shows up here with the next deploy. Never commit or log them: this repository and its logs are public. If they can't be read, the deploy stops and the previous version stays online. Without `LEGAL_SOURCE`, as in local development, the page and its link are left out.
 
 ## Files
 
