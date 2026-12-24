@@ -19,7 +19,7 @@ export const DEFAULTS = {
   finish: 'silk',
   repeats: 1, // gradient: how often the colours run through from bottom to top
   turn: 0, // dual and triple: which way the colours face, in degrees
-  layers: 0, layerHeight: 0.2, // print preview
+  layers: 1, layerHeight: 0.2, // print preview
 };
 
 /** What a first-time visitor sees. */

@@ -7,7 +7,8 @@ import { createViewer } from './viewer.js';
 import { createOutline } from './outline.js';
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'infinivase', SHELF = 'infinivase-saved', THEME = 'infinivase-theme';
+const KEY = 'infinivase', SHELF = 'infinivase-saved', THEME = 'infinivase-theme', SEEN = 'infinivase-look';
+const LOOK = 3; // goes up when the preview looks different, so stored designs are updated once
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key, text) => { try { localStorage.setItem(key, text); return true; } catch { return false; } };
 
@@ -36,6 +37,8 @@ function load() {
   try { return clean(JSON.parse(read(KEY)) ?? START); } catch { return clean(START); }
 }
 let p = load();
+// Print layers used to be off by default.
+if (read(SEEN) !== String(LOOK)) { p.layers = 1; write(SEEN, String(LOOK)); }
 let rough = false;
 let past = [], future = [], last = JSON.stringify(p);
 
@@ -255,17 +258,17 @@ function readShelf() {
     return JSON.parse(read(SHELF)).filter((d) => fromCode(String(d.code)) && /^data:image\/(webp|png);base64,[\w+/=]*$|^$/.test(d.picture));
   } catch { return []; }
 }
-const LOOK = 2;
 let shelf = readShelf();
 
-// Pictures from the first version have its red ground baked in, so they are taken again.
+// Designs saved with an older look get a new picture, with print layers.
 function retake() {
   const old = shelf.findIndex((d) => d.look !== LOOK);
   if (old < 0 || !viewer) return;
-  build(fromCode(shelf[old].code), DRAFT);
+  const design = { ...fromCode(shelf[old].code), layers: 1 };
+  build(design, DRAFT);
   const picture = viewer.snapshot();
   built = ''; render();
-  if (storeShelf(shelf.map((d, i) => (i === old ? { ...d, picture, look: LOOK } : d)))) setTimeout(retake, 60);
+  if (storeShelf(shelf.map((d, i) => (i === old ? { code: toCode(design), picture, look: LOOK } : d)))) setTimeout(retake, 60);
 }
 
 function storeShelf(next) {

@@ -33,7 +33,7 @@ One colour, a gradient that climbs the vase, or two and three colours that chang
 
 <img src="docs/filaments.png" alt="The same vase in single colour, gradient, dual colour and triple colour filament">
 
-Switch on **Print layers** and zoom in to see how it will really look.
+The preview shows the print layers too. Zoom in to see how it will really look.
 
 <img src="docs/layers.png" width="600" alt="Close-up of a blue and green vase with fine print layers">
 
