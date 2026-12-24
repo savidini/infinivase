@@ -31,7 +31,7 @@ The legal notice (`legal.html`) shows a name and postal address. The deploy read
 | `src/params.js` | Settings, ranges, shape presets, random vases |
 | `src/geometry.js` | Outline, irregularity, waves, 45° limit, inner wall, mesh |
 | `src/noise.js` | Seeded random numbers and noise |
-| `src/files.js` | STL and 3MF writers |
+| `src/files.js` | STL and 3MF writers, and reading the design code back out of a file |
 | `src/code.js` | Design codes: every setting as one line of text |
 | `src/filament.js` | Filament types, ready-made colours, finishes |
 | `src/viewer.js` | 3D view, lighting and the filament and layer shader |
@@ -49,6 +49,7 @@ The legal notice (`legal.html`) shows a name and postal address. The deploy read
 - **Closed meshes.** Both the hollow and the solid mesh use every edge exactly twice.
 - **Walls are never thinner than asked**, measured in every direction.
 - **Old design codes keep working.** Add new settings at the end of `ORDER` in `src/code.js`, and never reorder it or the keys of `PATTERNS`, `KINDS` and `FINISHES`. Changing the maths in `geometry.js` changes how existing codes look, so avoid it without a good reason.
+- **Downloads carry their design code**: in the Description of a 3MF, and in the attribute bytes of an STL's first triangles. Keep both places readable, so old files still open.
 - **Private by design.** No trackers, cookies or outside requests. Fonts are bundled. Designs stay in local storage.
 
 The tests cover the first four. Run them after any change to `src/`.

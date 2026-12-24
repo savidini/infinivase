@@ -43,7 +43,7 @@ Switch on **Print layers** and zoom in to see how it will really look.
 2. **Download** it as STL or 3MF: hollow with walls, or solid for vase mode.
 3. **Print** it standing up, without supports.
 
-Found one you like? Bookmark it in your browser, or copy its design code to open it on another computer.
+Found one you like? Bookmark it in your browser, or copy its design code to open it on another computer. Every downloaded file remembers its design too: drop the STL or 3MF back onto the page to change it or download it again.
 
 ---
 

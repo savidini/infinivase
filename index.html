@@ -120,16 +120,18 @@
     </section>
     <section>
       <h2>Design code</h2>
-      <p class="hint">This line holds every setting. Open it on another computer to carry on there.</p>
+      <p class="hint">This line holds every setting. Your STL and 3MF downloads carry it too.</p>
       <div class="code">
         <input id="code" readonly aria-label="Code for this design" spellcheck="false">
         <button type="button" id="copy">Copy</button>
       </div>
-      <label for="paste" class="name">Open a code</label>
+      <label for="paste" class="name">Open a design</label>
       <div class="code">
         <input id="paste" placeholder="Paste a code" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button type="button" id="open">Open</button>
       </div>
+      <button type="button" id="pick">Open an STL or 3MF file</button>
+      <input type="file" id="file" accept=".stl,.3mf" hidden>
       <p class="hint" id="paste-note" role="status"></p>
     </section>
   </div>

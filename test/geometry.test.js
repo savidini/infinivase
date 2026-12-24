@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildInner, buildMesh, buildOuter, exportGrid, measure } from '../src/geometry.js';
 import { DEFAULTS, PATTERNS, SHAPES, clean, surprise } from '../src/params.js';
 import { rng } from '../src/noise.js';
-import { to3MF, toSTL } from '../src/files.js';
+import { codeText, to3MF, toSTL } from '../src/files.js';
 import { fromCode, toCode } from '../src/code.js';
 
 /** Every edge must be used once in each direction: closed, and facing one way. */
@@ -116,4 +116,13 @@ test('surprise always switches to another filament type, in silk', () => {
     p = { ...next, finish: 'matte' };
   }
   assert.equal(seen.size, 4);
+});
+
+test('downloaded files carry their design', async () => {
+  const p = surprise({ ...DEFAULTS, height: 400 }), mesh = buildMesh(buildOuter(p, { cols: 64, rows: 60 })), code = toCode(p);
+  for (const file of [toSTL(mesh, code), await to3MF(mesh, code)]) assert.deepEqual(fromCode(await codeText(file)), p);
+  assert.equal(toSTL(mesh, code).length, toSTL(mesh).length, 'no extra data at the end');
+  for (const other of [toSTL(mesh), await to3MF(mesh), new Uint8Array(0), new TextEncoder().encode('solid something\n'.repeat(20))]) {
+    assert.equal(fromCode(await codeText(other)), null);
+  }
 });

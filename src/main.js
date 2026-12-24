@@ -2,7 +2,7 @@ import { DEFAULTS, PATTERNS, RANGES, SHAPES, START, clean, surprise } from './pa
 import { DRAFT, PREVIEW, buildInner, buildMesh, buildOuter, exportGrid, measure, silhouette, tipAngle } from './geometry.js';
 import { COLOUR_COUNT, FINISHES, KINDS, PRESETS, filament, hex, swatch } from './filament.js';
 import { fromCode, toCode } from './code.js';
-import { to3MF, toSTL } from './files.js';
+import { codeText, to3MF, toSTL } from './files.js';
 import { createViewer } from './viewer.js';
 import { createOutline } from './outline.js';
 
@@ -332,6 +332,29 @@ function openCode() {
 $('open').addEventListener('click', openCode);
 $('paste').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); openCode(); } });
 
+/** Opens the design inside a file downloaded here. */
+async function openFile(file, note) {
+  let found = null;
+  try { found = fromCode(await codeText(new Uint8Array(await file.arrayBuffer()))); } catch { /* damaged or another kind of file */ }
+  note.classList.toggle('bad', !found);
+  if (found) { set(found); commit(); }
+  note.textContent = found ? 'Design opened.' : 'No design found. It has to be an STL or 3MF as downloaded here, not saved again by another program.';
+}
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', () => {
+  const [file] = $('file').files;
+  if (file) openFile(file, $('paste-note'));
+  $('file').value = '';
+});
+// A file can also be dropped anywhere on the page.
+addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+addEventListener('drop', (e) => {
+  const file = e.dataTransfer?.files[0];
+  if (!file) return;
+  e.preventDefault();
+  openFile(file, $('saved').hidden ? $('status') : $('paste-note'));
+});
+
 // Download
 
 function deliver(filename, bytes, type) {
@@ -349,7 +372,7 @@ for (const b of savers) {
     await new Promise((r) => setTimeout(r, 30)); // lets the message appear first
     try {
       const outer = buildOuter(p, exportGrid(p)), mesh = buildMesh(outer, solid ? null : buildInner(p, outer));
-      const bytes = kind === 'stl' ? toSTL(mesh) : await to3MF(mesh);
+      const bytes = kind === 'stl' ? toSTL(mesh, toCode(p)) : await to3MF(mesh, toCode(p));
       const name = `infinivase-${p.pattern}-${p.seed}-${Math.round(p.height)}mm-${solid ? 'solid' : 'hollow'}.${kind}`;
       deliver(name, bytes, kind === 'stl' ? 'model/stl' : 'model/3mf');
       $('status').textContent = solid
